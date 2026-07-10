@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>اتصال به ربات بله</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+        }
+
+        h1 {
+            color: #fff;
+            font-size: 24px;
+            text-align: center;
+            margin-bottom: 8px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.5);
+            text-align: center;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .status-box {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-right: 4px solid #f43f5e;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #f43f5e;
+            flex-shrink: 0;
+            transition: background 0.3s;
+        }
+
+        .status-dot.online {
+            background: #22c55e;
+        }
+
+        .status-text {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        .input-group label {
+            display: block;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+
+        .input-group input,
+        .input-group textarea {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+            transition: border 0.3s, box-shadow 0.3s;
+            font-family: inherit;
+        }
+
+        .input-group input:focus,
+        .input-group textarea:focus {
+            border-color: #22c55e;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+        }
+
+        .input-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .input-group input::placeholder,
+        .input-group textarea::placeholder {
+            color: rgba(255, 255, 255, 0.25);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.3s;
+            margin-top: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(34, 197, 94, 0.35);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .response-box {
+            margin-top: 20px;
+            padding: 16px 20px;
+            border-radius: 14px;
+            background: rgba(0, 0, 0, 0.3);
+            min-height: 50px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+            line-height: 1.6;
+            word-break: break-word;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: none;
+        }
+
+        .response-box.show {
+            display: block;
+        }
+
+        .response-box.error {
+            border-color: #f43f5e;
+            color: #fca5a5;
+        }
+
+        .response-box.success {
+            border-color: #22c55e;
+            color: #86efac;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 16px;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 13px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-top-color: #22c55e;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .footer {
+            margin-top: 24px;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 12px;
+        }
+
+        .note {
+            background: rgba(34, 197, 94, 0.08);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            border-right: 3px solid #22c55e;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🤖 اتصال به ربات بله</h1>
+        <p class="subtitle">پیام خود را ارسال کنید تا ربات پاسخ دهد</p>
+
+        <div class="note">
+            ⚡ آدرس API: tapi.bale.ai<br/>
+            🔑 توکن: 680181665:25tV1Mh...
+        </div>
+
+        <div class="status-box">
+            <span class="status-dot" id="statusDot"></span>
+            <span class="status-text" id="statusText">در حال اتصال...</span>
+        </div>
+
+        <div class="input-group">
+            <label for="chatId">شناسه چت (Chat ID)</label>
+            <input type="text" id="chatId" placeholder="مثلاً 123456789" />
+        </div>
+
+        <div class="input-group">
+            <label for="message">متن پیام</label>
+            <textarea id="message" placeholder="پیام خود را بنویسید...">سلام! این یک تست است</textarea>
+        </div>
+
+        <button class="btn" id="sendBtn">📤 ارسال به ربات</button>
+
+        <div class="loading" id="loading">
+            <span class="spinner"></span> در حال ارسال...
+        </div>
+
+        <div class="response-box" id="responseBox"></div>
+
+        <div class="footer">ربات بله • اتصال مستقیم</div>
+    </div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            // =============================================
+            //  تنظیمات ربات بله (Bale)
+            // =============================================
+            const BOT_TOKEN = '680181665:25tV1MhQjgsXnHjQbuefUQyQpD9xpz023Z4';
+            // آدرس API ربات بله (با تلگرام فرق داره!)
+            const BALE_API = `https://tapi.bale.ai/bot${BOT_TOKEN}`;
+
+            // =============================================
+            //  المان‌های DOM
+            // =============================================
+            const chatIdInput = document.getElementById('chatId');
+            const messageInput = document.getElementById('message');
+            const sendBtn = document.getElementById('sendBtn');
+            const statusDot = document.getElementById('statusDot');
+            const statusText = document.getElementById('statusText');
+            const responseBox = document.getElementById('responseBox');
+            const loading = document.getElementById('loading');
+
+            // =============================================
+            //  توابع کمکی
+            // =============================================
+            function setStatus(isOnline, text) {
+                if (isOnline) {
+                    statusDot.className = 'status-dot online';
+                    statusText.textContent = text || '🟢 متصل به ربات بله';
+                } else {
+                    statusDot.className = 'status-dot';
+                    statusText.textContent = text || '🔴 قطع است';
+                }
+            }
+
+            function showResponse(message, type) {
+                responseBox.textContent = message;
+                responseBox.className = 'response-box show ' + (type || '');
+            }
+
+            function hideResponse() {
+                responseBox.className = 'response-box';
+            }
+
+            function setLoading(isLoading) {
+                if (isLoading) {
+                    loading.classList.add('show');
+                    sendBtn.disabled = true;
+                } else {
+                    loading.classList.remove('show');
+                    sendBtn.disabled = false;
+                }
+            }
+
+            // =============================================
+            //  تابع ارسال پیام به ربات بله
+            //  ساختار chat_id در بله به این شکله:
+            //  "chat_id": { "id": "USER_CHAT_ID" }
+            // =============================================
+            async function sendMessageToBot(chatId, text) {
+                if (!chatId || !text) {
+                    showResponse('⚠️ لطفاً Chat ID و متن پیام را وارد کنید.', 'error');
+                    return false;
+                }
+
+                chatId = chatId.trim();
+                text = text.trim();
+
+                if (isNaN(chatId)) {
+                    showResponse('⚠️ Chat ID باید فقط عدد باشد.', 'error');
+                    return false;
+                }
+
+                setLoading(true);
+                hideResponse();
+
+                try {
+                    const url = `${BALE_API}/sendMessage`;
+                    
+                    // =========================================
+                    //  ساختار صحیح برای ربات بله
+                    //  chat_id یک OBJECT است نه integer!
+                    // =========================================
+                    const payload = {
+                        chat_id: {
+                            id: chatId  // <-- اینجا فرق داره با تلگرام
+                        },
+                        text: text
+                    };
+
+                    console.log('درخواست به بله:', JSON.stringify(payload, null, 2));
+
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(payload),
+                    });
+
+                    const data = await response.json();
+
+                    console.log('پاسخ از بله:', data);
+
+                    if (data.ok) {
+                        const reply = data.result?.text || '✅ پیام با موفقیت ارسال شد!';
+                        showResponse(`✅ ربات پاسخ داد:\n\n${reply}`, 'success');
+                        setStatus(true, '🟢 متصل - پاسخ دریافت شد');
+                        return true;
+                    } else {
+                        const errorMsg = data.description || data.error_message || 'خطای ناشناخته';
+                        showResponse(`❌ خطا از سمت ربات:\n${errorMsg}`, 'error');
+                        setStatus(false, '🔴 خطا در ارسال');
+                        return false;
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    showResponse(`❌ خطای شبکه:\n${error.message || 'اتصال به ربات ممکن نیست.'}`, 'error');
+                    setStatus(false, '🔴 قطع است');
+                    return false;
+                } finally {
+                    setLoading(false);
+                }
+            }
+
+            // =============================================
+            //  تابع چک کردن وضعیت ربات (getMe)
+            // =============================================
+            async function checkBotStatus() {
+                try {
+                    const response = await fetch(`${BALE_API}/getMe`);
+                    const data = await response.json();
+
+                    if (data.ok) {
+                        setStatus(true, `🟢 متصل به ${data.result.first_name}`);
+                        return true;
+                    } else {
+                        setStatus(false, '🔴 ربات پاسخ نمی‌دهد');
+                        return false;
+                    }
+                } catch (error) {
+                    console.warn('Status check failed:', error);
+                    setStatus(false, '🔴 قطع است');
+                    return false;
+                }
+            }
+
+            // =============================================
+            //  رویدادها
+            // =============================================
+            sendBtn.addEventListener('click', async function() {
+                const chatId = chatIdInput.value.trim();
+                const message = messageInput.value.trim();
+
+                if (!chatId) {
+                    showResponse('⚠️ لطفاً Chat ID خود را وارد کنید.', 'error');
+                    chatIdInput.focus();
+                    return;
+                }
+
+                if (!message) {
+                    showResponse('⚠️ لطفاً متن پیام را بنویسید.', 'error');
+                    messageInput.focus();
+                    return;
+                }
+
+                await sendMessageToBot(chatId, message);
+            });
+
+            messageInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && e.ctrlKey) {
+                    e.preventDefault();
+                    sendBtn.click();
+                }
+            });
+
+            chatIdInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    messageInput.focus();
+                }
+            });
+
+            // =============================================
+            //  مقداردهی اولیه
+            // =============================================
+            (async function init() {
+                await checkBotStatus();
+
+                const savedChatId = localStorage.getItem('baleChatId');
+                if (savedChatId) {
+                    chatIdInput.value = savedChatId;
+                }
+
+                chatIdInput.addEventListener('change', function() {
+                    localStorage.setItem('baleChatId', this.value.trim());
+                });
+
+                showResponse('💡 Chat ID خود را وارد کنید و پیام را بفرستید.', '');
+                setTimeout(() => {
+                    if (!responseBox.classList.contains('error') && !responseBox.classList.contains(
+                            'success')) {
+                        hideResponse();
+                    }
+                }, 4000);
+            })();
+
+        })();
+    </script>
+
+</body>
+</html>
